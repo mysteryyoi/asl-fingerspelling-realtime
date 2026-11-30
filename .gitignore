@@ -1,0 +1,29 @@
+# ---- editor / tooling ----
+.idea/
+.claude/
+
+# ---- python ----
+.venv_skeleton/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# ---- upstream projects downloaded for reference, not used by this code ----
+# Neither is imported anywhere here; see README.
+sign-language-translator-develop/
+sign-language-translator-develop.zip
+sign2text-master/
+
+# ---- image-CNN weights (not redistributed) ----
+# The landmark MLP (model.h5, ~1 MB) IS tracked - it is what app.py loads and
+# what traning.py produces. These are the separate 64x64 image-CNN artifacts:
+# large, and not ours to hand out.
+ASL_detector_CNN.h5
+ASL_detector_CNN_patched.h5
+asl_cnn_full.keras
+
+# ---- local ----
+*.log
+Thumbs.db
+.DS_Store

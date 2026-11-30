@@ -1,0 +1,20 @@
+# Python 3.11 (developed on 3.11.9). TensorFlow 2.15 is pinned deliberately:
+# app.py and v2.py load .h5 weights through the Keras 2 API, which Keras 3
+# (TF 2.16+) does not accept without TF_USE_LEGACY_KERAS=1.
+tensorflow==2.15.0
+keras==2.15.0
+mediapipe==0.10.21
+opencv-python==4.12.0.88
+numpy==2.2.6
+flask==3.1.2
+flask-socketio==5.6.0
+python-socketio==5.16.0
+simple-websocket==1.1.0
+
+# training only
+scikit-learn==1.8.0
+
+# optional: speech output and the 30k-word autocomplete list.
+# app.py degrades gracefully if either is missing.
+pyttsx3==2.99
+wordfreq==3.1.1
