@@ -78,23 +78,47 @@ TensorFlow 2.15 is pinned.
 If the camera feed is black, change `Config.CAM_INDEX` to 1. On Windows the
 DirectShow backend is usually the reliable one (`v2.py` shows how to select it).
 
+## Training your own model
+
+Two steps, because extraction is the slow part and you only want to do it once:
+
+```bash
+python extract_features.py --data asl_alphabet_train --out features.npz
+python traning.py --features features.npz
+```
+
+`extract_features.py` expects one subfolder per class, which is how the common
+ASL alphabet datasets ship (`A/`, `B/`, ... `del/`, `nothing/`, `space/`). It
+runs MediaPipe over every image and writes the 21 landmarks as x, y, z triples
+in exactly the order `app.py` builds them at inference time, skipping and
+counting the images where no hand is found. Add `--per-class 300` for a quick
+pass before committing to the full set.
+
+`traning.py` then encodes the labels, holds out 20% stratified, trains the MLP
+with early stopping and LR reduction, prints held-out accuracy, and writes
+`model.h5` and `classes.npy` next to itself. Both paths are overridable, so you
+can train a candidate without overwriting the shipped model.
+
+Keep `--model-complexity` at 0 (the default) unless you change `app.py` too:
+MediaPipe's lite and full graphs do not place landmarks identically, and a model
+trained on one is being fed the other's output if they disagree.
+
 ## Files
 
 | File | What it is |
 |---|---|
 | `app.py` | The application: config, state machine, sentence buffer, TTS, autocomplete, Flask + Socket.IO server, MJPEG stream |
-| `traning.py` | Trains the landmark MLP and writes `model.h5` + `classes.npy` |
+| `extract_features.py` | Walks a labelled image folder, runs MediaPipe over each image, writes `features.npz` |
+| `traning.py` | Trains the landmark MLP from `features.npz` and writes `model.h5` + `classes.npy` |
 | `v2.py` | Earlier standalone OpenCV-window version, built on the 64x64 image CNN instead of landmarks |
 | `he.py` | Rebuilds that CNN's architecture in order to load bare weights into it and re-save a full model |
 | `model.h5`, `classes.npy` | The trained landmark MLP and its 29 class names: A-Z plus `del`, `nothing`, `space` |
 
 ## Known gaps
 
-**`traning.py` is a fragment.** It expects `X` and `labels_array` to already
-exist — the step that walks a dataset, runs MediaPipe over each image and
-stacks the 63-value feature rows was done in a notebook and is not in this
-repository. The file is kept because the architecture, the split and the
-callbacks are the part worth reading, but it will not run as it stands.
+**numpy 2 breaks this stack.** `import tensorflow` under numpy 2.x fails with
+`np.complex_ was removed`, and mediapipe 0.10.21 declares `numpy<2` as well, so
+the pin in `requirements.txt` is load-bearing rather than cautious.
 
 **`v2.py` and `he.py` need image-CNN weights that are not included here.** They
 are the earlier pixel-based approach; `app.py` and the landmark model are the

@@ -1,11 +1,18 @@
-# Python 3.11 (developed on 3.11.9). TensorFlow 2.15 is pinned deliberately:
-# app.py and v2.py load .h5 weights through the Keras 2 API, which Keras 3
-# (TF 2.16+) does not accept without TF_USE_LEGACY_KERAS=1.
+# Python 3.11.
+#
+# numpy MUST stay below 2. mediapipe 0.10.21 declares numpy<2, and importing
+# tensorflow 2.15 under numpy 2.x dies on `np.complex_ was removed`. The venv
+# that was sitting in this folder had numpy 2.2.6 and could not import
+# tensorflow at all.
+numpy>=1.26,<2
+
 tensorflow==2.15.0
 keras==2.15.0
 mediapipe==0.10.21
-opencv-python==4.12.0.88
-numpy==2.2.6
+
+# 4.11+ requires numpy>=2 on Python 3.9+, which collides with the pin above.
+opencv-python>=4.9,<4.11
+
 flask==3.1.2
 flask-socketio==5.6.0
 python-socketio==5.16.0
